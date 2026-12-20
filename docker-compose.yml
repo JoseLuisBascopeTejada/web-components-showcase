@@ -1,0 +1,47 @@
+name: web-components-showcase
+
+services:
+  install:
+    image: node:22.23.4-alpine
+    working_dir: /app
+    profiles: ["tools"]
+    volumes:
+      - .:/app
+    command: ["npm", "install", "--package-lock-only"]
+
+  dev:
+    build:
+      context: .
+      target: app
+    working_dir: /app
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "4321"]
+    ports:
+      - "4321:4321"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+  build:
+    build:
+      context: .
+      target: app
+    working_dir: /app
+    command: ["npm", "run", "build"]
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+  lighthouse:
+    build:
+      context: .
+      target: lighthouse
+    profiles: ["lighthouse"]
+    working_dir: /app
+    volumes:
+      - ./dist:/app/dist:ro
+      - ./lighthouserc.cjs:/app/lighthouserc.cjs:ro
+      - ./.lighthouseci:/app/.lighthouseci
+    command: ["npm", "run", "lighthouse"]
+
+volumes:
+  node_modules:
