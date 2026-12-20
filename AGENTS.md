@@ -29,7 +29,7 @@ Reglas:
 ## Entorno de ejecución
 
 - Desarrollo en **Windows con Docker Compose**. No asumir Node, npm ni Python instalados en el host.
-- Todo comando (`install`, `dev`, `build`, `lighthouse`) se ejecuta con `docker compose run --rm <servicio> ...` o `docker compose up`.
+- Todo comando (`install`, `dev`, `build`) se ejecuta con `docker compose run --rm <servicio> ...` o `docker compose up`; la auditoría local se ejecuta con `docker compose --profile lighthouse run --rm lighthouse`.
 - En Windows, el watcher necesita polling dentro del contenedor.
 
 ## Agentes
@@ -44,6 +44,7 @@ Reglas:
 - Commits con Conventional Commits: `feat`, `fix`, `docs`, `perf`, `chore`, `refactor`.
 - Una demo = una carpeta `src/demos/<categoria>/<id>/` con `meta.json`, código fuente y preview. Las demos no importan entre sí.
 - Cada demo es copiable: HTML/CSS/JS autocontenidos, sin depender del layout de la página.
+- **Demos are self-contained:** cada demo es copiable y no importa helpers de plataforma (`raf-loop`, `device-tier`, `canvas-gate`); usa su propio `requestAnimationFrame` con limpieza y cumple `pause()`/`resume()`/`destroy()` y el `ctx` vivo.
 - Cada demo debe funcionar bajo `prefers-reduced-motion: reduce` con un estado estático equivalente.
 - Antes de dar una tarea por terminada: build sin errores y checklist de rendimiento de la constitución.
 

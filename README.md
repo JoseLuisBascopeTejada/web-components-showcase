@@ -14,7 +14,7 @@ Requiere Docker Desktop. No hace falta instalar Node.
 ```bash
 docker compose up dev                  # http://localhost:4321
 docker compose run --rm build          # genera dist/
-docker compose run --rm lighthouse     # auditoría local
+docker compose --profile lighthouse run --rm lighthouse  # auditoría local
 ```
 
 (Los servicios se crean en la Fase 1; ver `specs/01-foundation/spec.md`.)

@@ -8,18 +8,20 @@ Principios que ninguna spec, plan o tarea puede violar. Cambiarlos requiere deci
 - No se incrustan videos ni imágenes de terceros sin licencia. Las referencias visuales son grabaciones propias o enlaces a la fuente original.
 
 ## 2. Rendimiento (presupuesto)
-| Métrica | Objetivo |
-|---|---|
-| LCP (móvil, 4G simulada) | <= 1.8 s |
-| CLS | <= 0.02 |
-| INP | <= 100 ms |
-| TBT | <= 150 ms |
-| JS inicial en home | <= 80 KB gzip |
-| JS inicial por página de categoría | <= 120 KB gzip |
-| FPS de animaciones | >= 55 en equipo medio; >= 30 con degradación en gama baja |
-| Long tasks durante interacción | < 50 ms |
+| Métrica | Objetivo | Verificación |
+|---|---|---|
+| LCP (móvil, 4G simulada) | <= 1.8 s | CI: Lighthouse CI (modo navegación) |
+| CLS | <= 0.02 | CI: Lighthouse CI (modo navegación) |
+| INP | <= 100 ms | Manual: checklist Chrome DevTools MCP (posible user-flow en fase posterior) |
+| TBT | <= 150 ms | CI: Lighthouse CI (modo navegación) |
+| JS inicial en home | <= 80 KB gzip | CI: Lighthouse CI (`resource-summary:script:size`) |
+| JS inicial por página de categoría | <= 120 KB gzip | CI: Lighthouse CI (`resource-summary:script:size`) |
+| FPS de animaciones | >= 55 en equipo medio; >= 30 con degradación en gama baja | Manual: checklist Chrome DevTools MCP |
+| Long tasks durante interacción | < 50 ms | Manual: checklist Chrome DevTools MCP (posible user-flow en fase posterior) |
 
-- El presupuesto se verifica en CI con Lighthouse CI; si se incumple, el build falla.
+- El presupuesto automatizable (LCP, CLS, TBT, JS inicial y accesibilidad) se verifica en CI con Lighthouse CI en modo navegación; si se incumple, el build falla.
+- INP, long tasks durante la interacción y FPS no están cubiertos por la puerta automática de Lighthouse CI: se verifican manualmente con la checklist de Chrome DevTools MCP (trazas de rendimiento, CPU throttling 4x/6x, FPS) en la puerta de salida de cada fase. Se evaluará un job de Lighthouse user-flow en una fase posterior.
+- `resource-summary:script:size` de Lighthouse CI se acepta como comprobación del presupuesto «gzip»; 1 KB = 1024 bytes.
 
 ## 3. Animación
 - Orden de preferencia: CSS -> Web Animations API -> librería ligera -> librería pesada. Bajar un nivel exige justificación escrita.
@@ -29,7 +31,7 @@ Principios que ninguna spec, plan o tarea puede violar. Cambiarlos requiere deci
 - Efectos de cursor (custom, trail, magnetic) se desactivan con `(pointer: coarse)`.
 
 ## 4. Carga
-- Nada pesado en la carga inicial: demos con JS se cargan con `client:visible`/`client:idle` o `import()` bajo demanda.
+- Nada pesado en la carga inicial: demos con JS se cargan mediante carga diferida con un controlador propio usando `IntersectionObserver` e `import()` dinámico; las directivas de isla de Astro no aplican porque no se usa framework de UI. El presupuesto de carga inicial (LCP, CLS, TBT, JS) se verifica con Lighthouse CI en modo navegación; las métricas de interacción y FPS siguen la verificación manual de §2.
 - Máximo **un** canvas/WebGL activo a la vez en toda la página.
 - Toda demo con animación continua se pausa fuera del viewport (`IntersectionObserver`) y con la pestaña oculta (`visibilitychange`).
 - Media (poster, video) con dimensiones reservadas (sin CLS), `loading="lazy"` y `preload="none"`.
@@ -42,7 +44,7 @@ Principios que ninguna spec, plan o tarea puede violar. Cambiarlos requiere deci
 - Cada demo declara fallback para APIs no universales (scroll-driven animations, View Transitions) con `@supports` o detección.
 
 ## 6. Contenido de cada demo
-Toda demo muestra: vista previa, código copiable, prompt copiable, badge de costo (bajo/medio/alto) con nota de una línea, alternativa ligera y referencia visual.
+Toda demo muestra: vista previa, código copiable, prompt copiable, badge de costo (bajo/medio/alto) con nota de una línea, alternativa ligera (cuando exista; `lightAlternative` es opcional) y referencia visual. Sus presupuestos de rendimiento se rigen por §2: lo automatizable se verifica en CI y lo interactivo/FPS en la checklist manual.
 
 ## 7. Proceso
 - SDD obligatorio: spec -> plan -> tasks -> implementación -> verificación (ver `AGENTS.md`).
