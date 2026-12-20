@@ -105,7 +105,7 @@
 - **Verificación (Docker Compose):**
   1. `docker compose run --rm dev npm run check` termina sin errores.
   2. `docker compose run --rm build` genera `dist/index.html` y el comando termina con código 0.
-  3. `docker compose up -d dev`; `docker compose exec dev wget -qO- http://localhost:4321` devuelve el HTML de la home; editar un texto de `index.astro` en Windows y guardar se refleja en el navegador sin reiniciar el contenedor (polling/HMR). Terminar con `docker compose down`.
+  3. `docker compose up -d dev`; `docker compose exec dev wget -qO- http://127.0.0.1:4321` devuelve el HTML de la home; editar un texto de `index.astro` en Windows y guardar se refleja en el navegador sin reiniciar el contenedor (polling/HMR). Terminar con `docker compose down`.
 
 ### T-04 — Contrato de demos (`demo-contract.ts`)
 
@@ -298,6 +298,7 @@
 - **Commit:** `feat(f1): T-20 presupuesto de Lighthouse CI`
 - **Archivos:** `lighthouserc.cjs` (y ajustes puntuales en `package.json`/`Dockerfile`/`docker-compose.yml` solo si la ejecución real lo exige).
 - **Detalle:** configuración del plan §5.2: `staticDistDir: './dist'`, URLs explícitas (home, 6 categorías, `/rendimiento`, demos descubiertas en `dist/demo/*/index.html`), `numberOfRuns: 3`, `chromeFlags` para contenedor, `assertMatrix` con umbrales LCP 1800 ms, CLS 0.02, TBT 150 ms, accesibilidad 1, JS home 30 720 bytes (patrón solo home) y 122 880 bytes para el resto, `aggregationMethod: 'median'` y nivel `error`; `upload.target: 'filesystem'` en `./.lighthouseci/reports`. No se relajan umbrales de la constitución: si una URL falla, se corrige rendimiento o accesibilidad. LHCI en modo navegación solo aserta los presupuestos automatizables (LCP, CLS, TBT, JS y accesibilidad); INP, long tasks de interacción y FPS quedan fuera y se cubren con la checklist manual de T-25/plan §5.4 (D7, D13). `resource-summary:script:size` se acepta como comprobación del presupuesto «gzip» (1 KB = 1024 bytes).
+  - **Nota (Dockerfile):** el target `lighthouse` del `Dockerfile` todavía no hace `COPY lighthouserc.cjs` (el archivo lo monta `docker-compose.yml` en `/app/lighthouserc.cjs:ro`); añadir el `COPY` cuando exista el archivo y verificar que el montaje funciona en Windows.
 - **Verificación (Docker Compose):**
   1. `docker compose run --rm build` y después `docker compose --profile lighthouse run --rm lighthouse`: sale con código 0; en `./.lighthouseci/reports/` hay informes de todas las URLs auditadas (10 con las dos demos) y la home muestra 0 KB de script.
   2. Prueba de fallo: bajar temporalmente el umbral de `resource-summary:script:size` de la home por debajo del valor real (o forzar un fallo de aserción equivalente), ejecutar de nuevo el servicio `lighthouse` y confirmar código distinto de 0 y el mensaje de la aserción; revertir el cambio y confirmar verde.
