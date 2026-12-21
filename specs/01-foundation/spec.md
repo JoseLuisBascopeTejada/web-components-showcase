@@ -1,6 +1,6 @@
 # Spec Fase 1: Fundación
 
-Estado: aprobada (decisiones de revisión D1–D13 aplicadas)
+Estado: aprobada (decisiones de revisión D1–D14 aplicadas)
 Depende de: `specs/00-constitution.md`
 
 ## 1. Objetivo
@@ -82,6 +82,7 @@ Valores válidos: `category` in `botones | cards | formularios | fondos | mouse 
 - **Archivos por demo (D3):** `demo.html`, `demo.css`, `demo.js` (solo si `requiresJs` es `true`), `prompt.txt`, poster obligatorio referenciado en `preview.poster` y vídeo opcional en `preview.video`. `tech` es un array no vacío de strings; `tags` es un array de strings. La pestaña de código JS solo aparece si existe `demo.js`.
 - **`lightAlternative` (D1):** opcional (string o `null`). Si está presente y no es `null`, debe referenciar un `id` existente distinto del propio `id`; el build falla en caso contrario.
 - **`canvas` (D2):** booleano, por defecto `false`. `canvas: true` implica `heavy: true`, significa que la demo toma turno en `canvas-gate` y es la única que puede usar canvas/WebGL. `heavy: true` con `canvas: false` solo indica carga diferida sin canvas. El build valida `canvas: true ⇒ heavy: true` y `heavy: true ⇒ requiresJs: true`.
+- **`heavy` (D14):** booleano. `heavy: true` exige `requiresJs: true` porque una demo pesada siempre tiene ejecución diferida (`demo.js`) que cargar; el build falla si `heavy: true` y `requiresJs: false`.
 - **Carga de código (D4):** en demos `heavy`, el módulo ejecutable `demo.js` se carga bajo demanda con `import()`; las pestañas de código son HTML estático resaltado en build con Shiki.
 
 ## 6. Requisitos funcionales
@@ -136,3 +137,4 @@ CA-1 a CA-8 cumplidos y verificados. Solo entonces se abre `specs/02-css-demos/`
 - **D11:** las directivas de isla de Astro solo aplican a componentes de framework; la carga diferida se hace con un controlador propio usando `IntersectionObserver` e `import()` dinámico.
 - **D12:** el comando de auditoría es `docker compose --profile lighthouse run --rm lighthouse`.
 - **D13:** la constitución (§2, §4, §6) y RF-10 separan los presupuestos verificables por Lighthouse CI (modo navegación) de los verificados manualmente (INP, long tasks de interacción y FPS), sin cambiar los objetivos numéricos.
+- **D14:** `heavy: true` exige `requiresJs: true`; el build falla si una demo declara `heavy: true` con `requiresJs: false`.
