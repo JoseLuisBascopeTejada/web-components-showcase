@@ -1,0 +1,120 @@
+/*
+ * Button fill on hover/focus (pure CSS, scoped with the .bfh prefix).
+ * Only transform and opacity are animated; no JavaScript and no external assets.
+ * Copy the .bfh* rules together with the matching HTML fragment.
+ */
+.bfh {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  padding: 2rem;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 0%, #1e293b, #0f172a 72%);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.bfh-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  min-width: 12.5rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #0f172a;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 180ms ease;
+}
+
+/* Fill layer that slides up from the bottom edge. */
+.bfh-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  opacity: 0;
+  transform: translateY(102%);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms linear;
+}
+
+/* Two stacked labels cross-fade so color never needs to be animated. */
+.bfh-label {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  opacity: 1;
+  transition: opacity 160ms linear;
+}
+
+.bfh-label--alt {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .bfh-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .bfh-btn:hover::before {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .bfh-btn:hover .bfh-label {
+    opacity: 0;
+  }
+
+  .bfh-btn:hover .bfh-label--alt {
+    opacity: 1;
+  }
+}
+
+.bfh-btn:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 4px;
+}
+
+.bfh-btn:focus-visible::before {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bfh-btn:focus-visible .bfh-label {
+  opacity: 0;
+}
+
+.bfh-btn:focus-visible .bfh-label--alt {
+  opacity: 1;
+}
+
+.bfh-btn:active {
+  transform: scale(0.97);
+}
+
+/* Static equivalent: the filled state appears instantly without motion. */
+@media (prefers-reduced-motion: reduce) {
+  .bfh-btn,
+  .bfh-btn::before,
+  .bfh-label {
+    transition: none;
+  }
+
+  .bfh-btn:hover,
+  .bfh-btn:active {
+    transform: none;
+  }
+}

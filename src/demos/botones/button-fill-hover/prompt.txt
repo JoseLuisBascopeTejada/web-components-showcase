@@ -1,0 +1,12 @@
+Recreate this pure-CSS button effect and adapt it to my brand colors and label text.
+
+Effect: a pill-shaped call-to-action button sits centered on a dark stage. On hover (and on keyboard focus-visible) a warm gradient fill slides up from the bottom edge to cover the button, the label swaps to a darker-ready variant via a quick opacity cross-fade, and the button lifts 2px. On press the button scales to 0.97. Keyboard focus shows a clear 3px outline with 4px offset.
+
+Implementation requirements:
+- HTML, CSS only. No JavaScript, no external fonts, images or libraries.
+- One unique class prefix so the styles cannot leak into or depend on the host page.
+- Animate only transform and opacity (never width, height, top, left, margin, background-position or box-shadow).
+- Use a pseudo-element for the fill layer (translateY + opacity) and two stacked labels with aria-hidden on the duplicate visual label so the accessible name is announced once.
+- Use :focus-visible for the keyboard focus ring and keep WCAG AA contrast in both states.
+- Respect prefers-reduced-motion: reduce with a static equivalent: transitions off, no lift or scale, the filled state still appears when hovered or focused.
+- Keep total CSS small (a few KB) and paint cost low: transform/opacity only, no layout thrash.

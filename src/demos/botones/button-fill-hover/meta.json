@@ -1,0 +1,15 @@
+{
+  "id": "button-fill-hover",
+  "title": "Botón con relleno al hover",
+  "category": "botones",
+  "tech": ["css"],
+  "cost": "bajo",
+  "costNote": "Solo CSS; anima transform y opacity, 0 KB de JavaScript.",
+  "lightAlternative": null,
+  "requiresJs": false,
+  "heavy": false,
+  "canvas": false,
+  "preview": { "poster": "poster.svg" },
+  "prompt": "prompt.txt",
+  "tags": ["boton", "hover", "focus-visible", "css", "reduced-motion"]
+}
