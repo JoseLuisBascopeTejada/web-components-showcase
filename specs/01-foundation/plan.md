@@ -1,9 +1,9 @@
 # Plan Fase 1: Fundación
 
-- Estado: propuesta actualizada con las decisiones D1–D13 (spec aprobada).
+- Estado: propuesta actualizada con las decisiones D1–D14 (spec aprobada).
 - Depende de: `specs/00-constitution.md` y `specs/01-foundation/spec.md`.
 - Tareas: `specs/01-foundation/tasks.md`.
-- Este documento aplica las decisiones D1–D13; las preguntas resueltas están en la sección 9.
+- Este documento aplica las decisiones D1–D14; las preguntas resueltas están en la sección 9.
 
 ## 1. Versiones verificadas y dependencias
 
@@ -178,7 +178,7 @@ Validaciones (además de los tipos del esquema):
 | `category` coincide con la carpeta `<category>` y pertenece a las seis categorías válidas | Consistencia del registro |
 | `demo.html`, `demo.css`, `prompt.txt` y el `preview.poster` referenciado existen (convención D3) | Evita tarjetas rotas en build |
 | `demo.js` existe si y solo si `requiresJs` es `true` | Coherencia entre metadatos y módulo |
-| `heavy: true` exige `requiresJs: true` | Una demo pesada siempre tiene ejecución diferida (`demo.js`) que cargar |
+| `heavy: true` exige `requiresJs: true` | Una demo pesada siempre tiene ejecución diferida (`demo.js`) que cargar (D14) |
 | `canvas: true` exige `heavy: true`; solo las demos `canvas: true` pueden usar canvas/WebGL y pasar por `canvas-gate` | D2; `heavy: true` sin `canvas` es carga diferida sin canvas |
 | `preview.video`, si está presente, existe | Enlace de preview válido |
 | `lightAlternative`, si está presente y no es `null`, existe, no es el propio `id` y no se apunta a sí mismo | RF-3, CA-5 y D1 |
@@ -697,7 +697,7 @@ Configuración del proyecto en Cloudflare:
 
 ## 9. Decisiones de revisión y preguntas abiertas
 
-### Resueltas (D1–D13)
+### Resueltas (D1–D14)
 
 - **D1 (Q-1) — `lightAlternative` opcional.** String o `null`; si existe debe referenciar un id existente distinto del propio id; el build falla si no. Afecta a spec §5/§6, constitución §6, esquema, registro, `DemoCard` y `CodeTabs`.
 - **D2 (Q-2) — `canvas` explícito.** Campo booleano por defecto `false`; `canvas: true` implica `heavy: true`, reserva turno en `canvas-gate` y es la única forma de usar canvas/WebGL; `heavy: true` sin canvas es carga diferida sin gate.
@@ -712,6 +712,7 @@ Configuración del proyecto en Cloudflare:
 - **D11 — Carga diferida sin directivas de isla.** Se sustituyen las directivas de isla de Astro (que solo aplican a componentes de framework) por un controlador propio con `IntersectionObserver` e `import()` dinámico.
 - **D12 — Comando de Lighthouse.** `docker compose --profile lighthouse run --rm lighthouse` en README y docs.
 - **D13 — Presupuestos separados.** Constitución §2, §4 y §6 y spec RF-10 separan los presupuestos verificables por LHCI (modo navegación) de los verificados manualmente (INP, long tasks de interacción y FPS), sin cambiar los objetivos numéricos.
+- **D14 — `heavy` exige `requiresJs`.** `heavy: true` requiere `requiresJs: true` porque una demo pesada siempre tiene ejecución diferida (`demo.js`) que cargar; el build falla si se declara `heavy: true` con `requiresJs: false`.
 
 ### Preguntas abiertas
 
