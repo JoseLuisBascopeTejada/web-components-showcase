@@ -1,0 +1,195 @@
+---
+/**
+ * Pestañas de código de una demo (T-14).
+ *
+ * Renderiza en servidor con `<Code />` de `astro:components` (Shiki en build;
+ * no se envía Shiki al cliente). Pestañas HTML, CSS y Prompt siempre; JS solo
+ * si la demo tiene `demo.js` (D3). Los paneles inactivos llevan `hidden`.
+ *
+ * La lógica de teclado y el botón «Copiar» se conectan en T-15 desde
+ * `code-tabs-client.ts`; aquí solo se emite el marcado y el ARIA.
+ */
+import { Code } from 'astro:components';
+
+interface CodeTabsSource {
+  html: string;
+  css: string;
+  js?: string;
+  prompt: string;
+}
+
+interface Props {
+  /** Id de la demo; debe ser único en la página (se usa para ids ARIA). */
+  demoId: string;
+  /** Fuentes en bruto de la demo, tal como las expone el registro. */
+  source: CodeTabsSource;
+}
+
+type TabKey = 'html' | 'css' | 'js' | 'prompt';
+type TabLang = 'html' | 'css' | 'js' | 'text';
+
+interface Tab {
+  key: TabKey;
+  label: string;
+  lang: TabLang;
+  code: string;
+}
+
+const { demoId, source } = Astro.props;
+
+const tabs: Tab[] = [
+  { key: 'html', label: 'HTML', lang: 'html', code: source.html },
+  { key: 'css', label: 'CSS', lang: 'css', code: source.css },
+  ...(source.js !== undefined
+    ? [{ key: 'js' as const, label: 'JS', lang: 'js' as const, code: source.js }]
+    : []),
+  { key: 'prompt', label: 'Prompt', lang: 'text', code: source.prompt },
+];
+
+const tabId = (key: TabKey): string => `code-tab-${demoId}-${key}`;
+const panelId = (key: TabKey): string => `code-panel-${demoId}-${key}`;
+---
+
+<div class="code-tabs" data-code-tabs data-demo-id={demoId}>
+  <div class="code-tabs__tablist" role="tablist" aria-label={`Código de ${demoId}`}>
+    {
+      tabs.map((tab, index) => (
+        <button
+          type="button"
+          class="code-tabs__tab"
+          role="tab"
+          id={tabId(tab.key)}
+          aria-controls={panelId(tab.key)}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+          data-tab-key={tab.key}
+        >
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map((tab, index) => (
+      <div
+        class="code-tabs__panel"
+        role="tabpanel"
+        id={panelId(tab.key)}
+        aria-labelledby={tabId(tab.key)}
+        hidden={index !== 0}
+        data-panel-key={tab.key}
+      >
+        <div class="code-tabs__toolbar">
+          <button
+            type="button"
+            class="code-tabs__copy"
+            data-copy-code
+            aria-label={`Copiar código ${tab.label}`}
+          >
+            Copiar
+          </button>
+          <span class="code-tabs__status" role="status" aria-live="polite"></span>
+        </div>
+        <Code code={tab.code} lang={tab.lang} theme="github-dark" />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .code-tabs {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-raised);
+  }
+
+  .code-tabs__tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem;
+    padding: var(--space-xs) var(--space-xs) 0;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .code-tabs__tab {
+    min-height: 2.75rem;
+    padding: 0 var(--space-md);
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background-color: transparent;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .code-tabs__tab:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .code-tabs__tab[aria-selected='true'] {
+    border-color: var(--color-border);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: inset 0 -2px 0 var(--color-bg);
+  }
+
+  .code-tabs__panel[hidden] {
+    display: none;
+  }
+
+  .code-tabs__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .code-tabs__copy {
+    min-height: 2.25rem;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .code-tabs__copy:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-strong);
+  }
+
+  .code-tabs__status {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+
+  .code-tabs__panel :global(pre) {
+    margin: 0;
+    padding: var(--space-md);
+    max-height: 24rem;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  .code-tabs__panel :global(pre code) {
+    font-family: inherit;
+  }
+</style>
