@@ -1,0 +1,146 @@
+/*
+ * Button ripple (scoped with the .br prefix).
+ * JS only writes transform and opacity on .br-ring and .br-ripple elements.
+ * Copy the .br* rules together with the matching HTML fragment and demo.js.
+ */
+.br {
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+  padding: 2rem 2.75rem;
+  box-sizing: border-box;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 0%, #1e1b4b, #0f172a 72%);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.br-stage {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Ambient rings driven by the rAF loop (scale + opacity only). */
+.br-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.br-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #818cf8;
+  border-radius: 999px;
+  opacity: 0;
+  transform: scale(1);
+}
+
+.br-btn {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 13rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.35);
+  transition: transform 160ms ease;
+}
+
+/* Click ripples are positioned and scaled from JavaScript. */
+.br-ripples {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.br-ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.25) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.br-label {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .br-btn:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.br-btn:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 4px;
+}
+
+.br-btn:active {
+  transform: scale(0.97);
+}
+
+/*
+ * Static equivalent: no rings, no ripples, no motion. A static ring marks the
+ * button. The [data-reduced] rules mirror the media query so the JS demo can
+ * also react to the live ctx.reducedMotion flag without media emulation.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .br-btn {
+    transition: none;
+    box-shadow:
+      0 0 0 4px rgba(129, 140, 248, 0.6),
+      0 8px 20px rgba(79, 70, 229, 0.3);
+  }
+
+  .br-btn:hover,
+  .br-btn:active {
+    transform: none;
+  }
+
+  .br-ring,
+  .br-ripple {
+    display: none;
+  }
+}
+
+.br[data-reduced="true"] .br-btn {
+  transition: none;
+  box-shadow:
+    0 0 0 4px rgba(129, 140, 248, 0.6),
+    0 8px 20px rgba(79, 70, 229, 0.3);
+}
+
+.br[data-reduced="true"] .br-btn:hover,
+.br[data-reduced="true"] .br-btn:active {
+  transform: none;
+}
+
+.br[data-reduced="true"] .br-ring,
+.br[data-reduced="true"] .br-ripple {
+  display: none;
+}

@@ -1,0 +1,15 @@
+{
+  "id": "button-ripple",
+  "title": "Botón con ripple",
+  "category": "botones",
+  "tech": ["css", "js"],
+  "cost": "bajo",
+  "costNote": "Solo transform y opacity; JS autocontenido de ~8 KB sin dependencias.",
+  "lightAlternative": "button-fill-hover",
+  "requiresJs": true,
+  "heavy": false,
+  "canvas": false,
+  "preview": { "poster": "poster.svg" },
+  "prompt": "prompt.txt",
+  "tags": ["boton", "click", "ripple", "intersection-observer", "reduced-motion"]
+}
