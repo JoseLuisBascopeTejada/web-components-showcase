@@ -1,0 +1,86 @@
+---
+/**
+ * Badge de costo de una demo (T-13).
+ *
+ * Muestra el nivel (`bajo | medio | alto`) con etiqueta textual visible (no
+ * depende solo del color), contraste WCAG AA en tema claro y oscuro, y la
+ * `costNote` del `meta.json` asociada en el mismo párrafo. Sin JavaScript.
+ */
+import type { DemoCost } from '../lib/demo-schema';
+
+interface Props {
+  cost: DemoCost;
+  costNote: string;
+}
+
+const { cost, costNote } = Astro.props;
+---
+
+<p class:list={['cost-badge', `cost-badge--${cost}`]} data-cost={cost}>
+  <span class="cost-badge__level">
+    Costo: <strong class="cost-badge__value">{cost}</strong>.
+  </span>
+  <span class="cost-badge__note">{costNote}</span>
+</p>
+
+<style>
+  .cost-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-xs);
+    max-width: 100%;
+    padding: var(--space-2xs) var(--space-sm);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .cost-badge__level {
+    white-space: nowrap;
+  }
+
+  .cost-badge__value {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .cost-badge__note {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cost-badge--bajo {
+    background-color: #e6f6ec;
+    color: #0f5132;
+  }
+
+  .cost-badge--medio {
+    background-color: #fff4d6;
+    color: #7a4b00;
+  }
+
+  .cost-badge--alto {
+    background-color: #fde8e8;
+    color: #8a1c1c;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .cost-badge--bajo {
+      background-color: #12351f;
+      color: #7ee2a8;
+    }
+
+    .cost-badge--medio {
+      background-color: #3a2a05;
+      color: #ffd978;
+    }
+
+    .cost-badge--alto {
+      background-color: #3b1515;
+      color: #ffb3b3;
+    }
+  }
+</style>
