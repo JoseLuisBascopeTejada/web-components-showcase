@@ -1,25 +1,145 @@
 ---
+/**
+ * Home (T-12): presentación y enlaces a las seis categorías.
+ *
+ * No renderiza `DemoCard` ni incluye scripts propios: el JS inicial de la home
+ * es 0 KB (CA-2). Importa el registro solo para que Vite lo evalúe en build y
+ * se validen los `meta.json` (T-06).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
 import '../lib/demo-registry';
 
-const title = 'Web Components Showcase';
+interface CategoryLink {
+  href: string;
+  title: string;
+  description: string;
+}
+
+const categories: CategoryLink[] = [
+  { href: '/botones', title: 'Botones', description: 'Hover, ripple y feedback al pulsar.' },
+  { href: '/cards', title: 'Cards', description: 'Elevación, tilt y bordes animados.' },
+  {
+    href: '/formularios',
+    title: 'Formularios',
+    description: 'Inputs, checkboxes y validación visual.',
+  },
+  { href: '/fondos', title: 'Fondos', description: 'Degradados, ruido y patrones animados.' },
+  { href: '/mouse', title: 'Mouse', description: 'Efectos que siguen el cursor.' },
+  { href: '/transiciones', title: 'Transiciones', description: 'Cambios de estado y de vista.' },
+];
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta
-      name="description"
-      content="Galería de componentes y animaciones web listos para copiar, con su prompt y nota de costo."
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  </head>
-  <body>
-    <main>
-      <h1>{title}</h1>
-      <p>Galería de componentes y animaciones web listos para usar.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout
+  title="Web Components Showcase"
+  description="Galería de componentes y animaciones web con vista previa, código copiable, prompt y nota de costo."
+>
+  <section class="hero">
+    <p class="hero__eyebrow">Galería de componentes web</p>
+    <h1>Componentes y animaciones web listos para copiar</h1>
+    <p class="hero__lead">
+      Cada demo incluye vista previa aislada, código HTML/CSS/JS, prompt reutilizable y nota de
+      costo. Todo con presupuesto de rendimiento, accesibilidad y sin dependencias de cliente.
+    </p>
+  </section>
+
+  <section class="categories" aria-labelledby="categorias">
+    <h2 id="categorias">Categorías</h2>
+    <ul class="category-grid">
+      {
+        categories.map((category) => (
+          <li>
+            <a class="category-card" href={category.href}>
+              <span class="category-card__title">{category.title}</span>
+              <span class="category-card__description">{category.description}</span>
+              <span class="category-card__cta">Ver demos</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    max-width: 46rem;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin-bottom: var(--space-md);
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+  }
+
+  .hero__lead {
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+  }
+
+  .categories {
+    margin-top: var(--space-2xl);
+  }
+
+  h2 {
+    margin-bottom: var(--space-md);
+    font-size: 1.375rem;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-md);
+  }
+
+  .category-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    height: 100%;
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: transform 150ms ease;
+  }
+
+  .category-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent);
+  }
+
+  .category-card__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .category-card:hover .category-card__title {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .category-card__description {
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .category-card__cta {
+    margin-top: auto;
+    color: var(--color-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+</style>

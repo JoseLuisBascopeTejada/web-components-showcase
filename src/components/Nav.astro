@@ -1,0 +1,78 @@
+---
+/**
+ * Navegación principal (T-12).
+ *
+ * Enlaces a las seis categorías y a `/rendimiento`, con `aria-current="page"`
+ * en la ruta activa y foco visible. Son enlaces nativos: la navegación por
+ * teclado funciona sin JavaScript.
+ */
+interface NavLink {
+  href: string;
+  label: string;
+}
+
+const links: NavLink[] = [
+  { href: '/botones', label: 'Botones' },
+  { href: '/cards', label: 'Cards' },
+  { href: '/formularios', label: 'Formularios' },
+  { href: '/fondos', label: 'Fondos' },
+  { href: '/mouse', label: 'Mouse' },
+  { href: '/transiciones', label: 'Transiciones' },
+  { href: '/rendimiento', label: 'Rendimiento' },
+];
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+---
+
+<nav class="nav" aria-label="Navegación principal">
+  <ul class="nav__list">
+    {
+      links.map((link) => (
+        <li>
+          <a
+            class="nav__link"
+            href={link.href}
+            aria-current={currentPath === link.href ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-sm);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .nav__link:hover {
+    background-color: var(--color-surface);
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .nav__link[aria-current='page'] {
+    background-color: var(--color-surface);
+    color: var(--color-accent-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+</style>

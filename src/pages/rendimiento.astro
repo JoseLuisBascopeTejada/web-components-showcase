@@ -1,0 +1,33 @@
+---
+/**
+ * `/rendimiento` (T-12): solo título y descripción.
+ * El contenido completo llega en fases posteriores (spec §2).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Rendimiento"
+  description="Presupuesto de rendimiento del proyecto: LCP, CLS, INP, TBT, FPS y peso de JavaScript."
+>
+  <h1>Rendimiento</h1>
+  <p class="lead">
+    Presupuesto de rendimiento del proyecto: LCP, CLS, INP, TBT, FPS y peso de JavaScript. La
+    metodología y los resultados medidos se documentarán en esta sección en fases posteriores.
+  </p>
+</BaseLayout>
+
+<style>
+  h1 {
+    margin-bottom: var(--space-md);
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    max-width: 46rem;
+    color: var(--color-text-muted);
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+/**
+ * Layout base de todas las páginas (T-12).
+ *
+ * `lang="es"`, metadatos, enlace «Saltar al contenido», cabecera con `Nav`,
+ * `main` y pie. No incluye ningún `<script>` global: la home no envía JS.
+ */
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const SITE_NAME = 'Web Components Showcase';
+const DEFAULT_DESCRIPTION =
+  'Galería de componentes y animaciones web listos para copiar, con su código, su prompt y su nota de costo.';
+
+const { title, description = DEFAULT_DESCRIPTION } = Astro.props;
+const documentTitle = title === SITE_NAME ? SITE_NAME : `${title} · ${SITE_NAME}`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="brand" href="/">{SITE_NAME}</a>
+        <Nav />
+      </div>
+    </header>
+
+    <main id="contenido" tabindex="-1">
+      <div class="shell">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer__inner">
+        <p>Componentes y animaciones web copiables. Hecho con Astro y CSS moderno, sin dependencias de cliente.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: var(--space-xs);
+    left: var(--space-xs);
+    z-index: 10;
+    padding: var(--space-xs) var(--space-md);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-surface-raised);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-lg);
+    padding-block: var(--space-sm);
+  }
+
+  .brand {
+    color: var(--color-text);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .brand:hover {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  main {
+    padding-block: var(--space-2xl);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .site-footer__inner {
+    padding-block: var(--space-lg);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+</style>
