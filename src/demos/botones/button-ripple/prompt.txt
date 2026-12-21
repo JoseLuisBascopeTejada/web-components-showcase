@@ -1,0 +1,14 @@
+Recreate this button ripple effect and adapt it to my brand colors and label text.
+
+Effect: a pill-shaped button sits centered on a dark stage. Soft ambient rings continuously expand and fade around the button (one to three rings depending on device tier). Pressing the button spawns a circular ripple at the pointer position (or at the center for keyboard activation) that expands and fades over about half a second. Keyboard focus shows a clear 3px outline with 4px offset.
+
+Implementation requirements:
+- Plain self-contained JavaScript (an ES module exporting mount(el, ctx) that returns { pause(), resume(), destroy() }) plus scoped CSS with a unique class prefix. No imports, no libraries, no external assets.
+- Read ctx.tier, ctx.maxFps, ctx.dpr and ctx.reducedMotion inside the animation loop on every frame (ctx is a live object). Use tier to cap concurrent ripples and ambient rings, maxFps to skip frames beyond the limit, dpr to snap ripple translations to device pixels, and reducedMotion to stop animating.
+- Use your own requestAnimationFrame with proper cancellation. pause() stops and cancels the loop without losing state; resume() continues from the frozen state; both must be idempotent. destroy() cancels rAF, disconnects observers and removes every listener, and must be idempotent.
+- Register DOM listeners with { passive: true } and an AbortSignal tied to ctx.signal so destroy() leaves no listeners behind.
+- Include an IntersectionObserver inside the demo that pauses the loop when the demo scrolls out of the viewport and resumes it when visible again.
+- Animate only transform and opacity (never width, height, top, left, margin or box-shadow). Do not use will-change permanently.
+- Respect prefers-reduced-motion: reduce and ctx.reducedMotion with a static equivalent: no rings, no ripples, no motion, and a static ring highlight around the button. If the preference is turned off again at runtime, resume the animation by re-reading ctx.reducedMotion.
+- Keep WCAG AA contrast (at least 4.5:1) for the button label and a clearly visible keyboard focus ring (for example a 3px outline with offset).
+- Keep per-frame work tiny: a handful of DOM style writes, no layout reads in the loop.
